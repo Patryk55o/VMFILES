@@ -20,13 +20,13 @@ shift
 goto parse_args
 
 :main
-set "VMTOOLS_ISO=%~dp0VMware-tools-windows-13.1.5-25544008.iso"
+set "VMTOOLS_ISO=%~dp0VMware-tools-windows-13.1.10-25901045.iso"
 
 if defined SKIP_VMWARE (
     echo Skipping VMware Tools stage.
 ) else (
     echo Downloading VMware Tools...
-    call :download "https://packages.vmware.com/tools/esx/latest/windows/VMware-tools-windows-13.1.5-25544008.iso" "%VMTOOLS_ISO%"
+    call :download "https://packages.vmware.com/tools/releases/latest/windows/VMware-tools-windows-13.1.10-25901045.iso" "%VMTOOLS_ISO%"
     if errorlevel 1 goto error
     
     echo.
