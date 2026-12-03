@@ -119,12 +119,31 @@ set "DOWNLOAD_FILE=%~2"
 
 where.exe curl.exe >nul 2>&1
 if not errorlevel 1 (
-    echo Using curl...
+    echo Trying curl.exe...
     curl.exe -fL -o "%DOWNLOAD_FILE%" "%DOWNLOAD_URL%"
-    if errorlevel 1 exit /b 1
-    exit /b 0
+    if not errorlevel 1 exit /b 0
+    echo curl.exe failed. Removing incomplete file...
+    if exist "%DOWNLOAD_FILE%" del /f /q "%DOWNLOAD_FILE%"
+) else (
+    echo curl.exe not found. Skipping curl fallback.
 )
 
-echo curl.exe not found. Using PowerShell Invoke-WebRequest...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; try { Invoke-WebRequest -UseBasicParsing -Uri $env:DOWNLOAD_URL -OutFile $env:DOWNLOAD_FILE } catch { Write-Error $_; exit 1 }"
-exit /b %errorlevel%
+echo Trying PowerShell Invoke-WebRequest...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; try { Invoke-WebRequest -UseBasicParsing -Uri $env:DOWNLOAD_URL -OutFile $env:DOWNLOAD_FILE; exit 0 } catch { Write-Host $_; exit 1 }"
+if not errorlevel 1 exit /b 0
+echo PowerShell download failed. Removing incomplete file...
+if exist "%DOWNLOAD_FILE%" del /f /q "%DOWNLOAD_FILE%"
+
+where.exe certutil.exe >nul 2>&1
+if errorlevel 1 (
+    echo certutil.exe not found. No download methods remain.
+    exit /b 1
+)
+
+echo Trying certutil.exe as the final fallback...
+certutil.exe -urlcache -split -f "%DOWNLOAD_URL%" "%DOWNLOAD_FILE%"
+if not errorlevel 1 exit /b 0
+
+echo certutil.exe download failed.
+if exist "%DOWNLOAD_FILE%" del /f /q "%DOWNLOAD_FILE%"
+exit /b 1
