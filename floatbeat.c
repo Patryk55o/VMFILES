@@ -129,6 +129,11 @@ static void song_sample(uint32_t t, float *l, float *r) {
 }
 
 int main(int argc, char **argv) {
+    printf("Made by Patryk55o\n");
+    printf("yes i really started copyrighting my stuff\n");
+    printf("if you could pls support me i would be thankful <3\n");
+    printf("My github page is:\n");
+    printf(">>> https://github.com/Patryk55o <<<\n");
     uint32_t seconds=(argc>1)?(uint32_t)strtoul(argv[1],NULL,10):((SONG_LENGTH+SAMPLE_RATE-1)/SAMPLE_RATE);
     uint64_t total=(uint64_t)seconds*SAMPLE_RATE; if(total>SONG_LENGTH) total=SONG_LENGTH;
     WAVEFORMATEX fmt={WAVE_FORMAT_IEEE_FLOAT,2,SAMPLE_RATE,SAMPLE_RATE*2*4,8,32,0}; HWAVEOUT dev;
